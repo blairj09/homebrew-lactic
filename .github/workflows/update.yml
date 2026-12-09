@@ -1,4 +1,4 @@
-# Keeps Casks/lactic.rb on the latest Lactic release. No secrets: it only reads public
+# Keeps Casks/lactic.rb on the latest Lactic release and tests Casks/lactic@preview.rb. No secrets: it only reads public
 # releases of blairj09/lactic and pushes to this repo with its own GITHUB_TOKEN.
 name: Update cask
 
@@ -6,6 +6,7 @@ on:
   schedule:
     - cron: "17 */2 * * *" # every two hours
   workflow_dispatch:
+  pull_request:
   push:
     branches: [main]
     paths: ["Casks/**", ".github/workflows/update.yml"]
@@ -70,6 +71,7 @@ jobs:
           codesign --verify --deep --strict /Applications/Lactic.app
           brew uninstall --cask lactic-ci/local/lactic
       - name: Push
+        if: github.event_name != 'pull_request'
         env:
           VERSION: ${{ needs.check.outputs.version }}
         run: |
@@ -78,3 +80,28 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "lactic ${VERSION}"
           git push
+
+  preview:
+    # lactic@preview always downloads the newest Preview build, so it only needs testing when
+    # the casks or this workflow change (or on a manual run), not on the schedule.
+    if: github.event_name != 'schedule'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check and install lactic@preview
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_FROM_API: "1"
+        run: |
+          brew tap-new --no-git lactic-ci/local
+          brew trust lactic-ci/local
+          tap="$(brew --repository)/Library/Taps/lactic-ci/homebrew-local"
+          mkdir -p "$tap/Casks"
+          cp "Casks/lactic@preview.rb" "$tap/Casks/"
+          brew style --cask lactic-ci/local/lactic@preview
+          brew audit --cask --strict lactic-ci/local/lactic@preview
+          brew install --cask lactic-ci/local/lactic@preview
+          test -d "/Applications/Lactic Preview.app"
+          codesign --verify --deep --strict "/Applications/Lactic Preview.app"
+          spctl --assess --type execute -v "/Applications/Lactic Preview.app"
+          brew uninstall --cask lactic-ci/local/lactic@preview
