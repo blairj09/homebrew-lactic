@@ -7,8 +7,8 @@ cask "lactic@preview" do
   desc "Testing build of Lactic, rebuilt from every change"
   homepage "https://github.com/blairj09/lactic/releases/tag/preview"
 
-  # Lactic Preview updates itself in the app from the rolling preview release.
-  auto_updates true
+  # Lactic Preview updates itself in the app from the rolling preview release
+  # (audit doesn't allow auto_updates with version :latest).
   depends_on :macos
 
   app "Lactic Preview.app"
