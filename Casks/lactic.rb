@@ -1,6 +1,6 @@
 cask "lactic" do
-  version "0.3.11"
-  sha256 "a0c9f8918f8b3cd3c97cbef9fa5f1467e6041aad50babe45d397e54c5120a7f5"
+  version "0.3.12"
+  sha256 "bc1f965cf2fd7bacaa91a567ec4e1aeb132d183ff69913950ae30e14cd2951f6"
 
   url "https://github.com/blairj09/lactic/releases/download/v#{version}/Lactic_#{version}_universal.dmg"
   name "Lactic"
